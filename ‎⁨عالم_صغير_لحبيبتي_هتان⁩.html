@@ -1,0 +1,2031 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#1f3c68">
+<title>عالم صغير لحبيبتي هتان</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Cairo:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --sky-top: #284b7a;
+    --sky-upper: #1f3c68;
+    --sky-mid: #162e52;
+    --sky-bot: #112442;
+    --gold: #f5e2b5;
+    --cream: #fcf5e8;
+    --muted: #cedcf0;
+    --pearl-border: rgba(232, 213, 165, 0.3);
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html, body {
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  body {
+    background:
+      radial-gradient(ellipse 85% 48% at 50% 0%, #2f5a91 0%, transparent 65%),
+      linear-gradient(180deg, var(--sky-top) 0%, var(--sky-upper) 26%, var(--sky-mid) 62%, var(--sky-bot) 100%);
+    background-attachment: fixed;
+    color: var(--cream);
+    font-family: 'Cairo', system-ui, -apple-system, sans-serif;
+    position: relative;
+    line-height: 1.65;
+  }
+
+  /* Soft atmospheric moonlight wash */
+  .sky-glow {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    background:
+      radial-gradient(circle at 50% 10%, rgba(255, 240, 204, 0.16) 0%, transparent 40%),
+      radial-gradient(ellipse 95% 45% at 50% 100%, rgba(78, 143, 119, 0.14) 0%, transparent 72%);
+  }
+
+  /* Smooth HTML5 Canvas for twinkling stars & silky shooting stars */
+  #skyCanvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 0;
+    display: block;
+  }
+
+  /* Subtle floating background audio toggle button (top-left) */
+  .audio-fab {
+    position: fixed;
+    top: 16px;
+    left: 16px;
+    z-index: 30;
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 244, 219, 0.34);
+    background: rgba(34, 66, 109, 0.5);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    color: var(--cream);
+    font-size: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 8px 24px rgba(10, 24, 48, 0.25);
+    transition: transform 0.22s ease, background 0.22s ease, border-color 0.22s ease;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .audio-fab:hover {
+    transform: scale(1.08);
+    background: rgba(45, 85, 138, 0.72);
+    border-color: rgba(255, 244, 219, 0.58);
+  }
+
+  .audio-fab.is-playing {
+    box-shadow: 0 0 18px rgba(255, 232, 166, 0.36);
+    border-color: rgba(255, 232, 166, 0.6);
+  }
+
+  /* Hidden 1x1 YouTube background audio container */
+  .yt-hidden-wrap {
+    position: fixed;
+    bottom: -200px;
+    left: -200px;
+    width: 1px;
+    height: 1px;
+    opacity: 0.001;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: -1;
+  }
+
+  /* Gentle toast fallback message if YouTube blocks embedding */
+  .audio-toast {
+    position: fixed;
+    top: 66px;
+    left: 16px;
+    z-index: 35;
+    max-width: 260px;
+    padding: 10px 14px;
+    border-radius: 14px;
+    border: 1px solid rgba(255, 238, 194, 0.38);
+    background: rgba(22, 46, 82, 0.92);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    color: #fcf5e8;
+    font-size: 12px;
+    line-height: 1.65;
+    text-align: right;
+    box-shadow: 0 10px 26px rgba(8, 20, 40, 0.38);
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(-6px);
+    transition: opacity 0.25s ease, transform 0.25s ease;
+  }
+
+  .audio-toast.show {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .wrap {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 34px 16px 64px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Header */
+  header {
+    text-align: center;
+    padding: 20px 12px 22px;
+  }
+
+  .eyebrow {
+    color: #f6e4b8;
+    letter-spacing: 3.5px;
+    font-size: 11px;
+    font-weight: 600;
+    opacity: 0.9;
+    text-transform: uppercase;
+  }
+
+  /* Soft Glowing Crescent Moon */
+  .moon-wrap {
+    position: relative;
+    width: 112px;
+    height: 112px;
+    margin: 14px auto 4px;
+    display: grid;
+    place-items: center;
+  }
+
+  .moon-halo {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255, 242, 206, 0.36) 0%, rgba(255, 242, 206, 0.12) 45%, transparent 74%);
+    animation: moonBreathe 6s ease-in-out infinite alternate;
+  }
+
+  @keyframes moonBreathe {
+    from { transform: scale(0.95); opacity: 0.82; }
+    to { transform: scale(1.09); opacity: 1; }
+  }
+
+  .moon-svg {
+    width: 70px;
+    height: 70px;
+    position: relative;
+    z-index: 1;
+    filter: drop-shadow(0 0 20px rgba(255, 238, 194, 0.68));
+  }
+
+  h1 {
+    font-family: 'Amiri', serif;
+    font-weight: 700;
+    font-size: clamp(38px, 7.2vw, 66px);
+    margin: 4px 0 6px;
+    color: #fff8ea;
+    text-shadow: 0 0 30px rgba(255, 238, 196, 0.38);
+    line-height: 1.25;
+  }
+
+  .subtitle {
+    color: #e2ecf8;
+    max-width: 590px;
+    margin: 8px auto 0;
+    line-height: 2.05;
+    font-family: 'Amiri', serif;
+    font-size: clamp(18px, 3vw, 21.5px);
+  }
+
+  /* Dreamy Lighter-Blue Garden Scene Card */
+  .scene {
+    position: relative;
+    max-width: 780px;
+    height: 465px;
+    margin: 26px auto 14px;
+    border-radius: 34px;
+    border: 1px solid #e8d5a544;
+    background: linear-gradient(180deg, #2d558a55 0%, #1b386077 56%, #1f485888 100%);
+    overflow: hidden;
+    box-shadow:
+      0 24px 68px rgba(8, 22, 46, 0.38),
+      0 0 42px rgba(142, 203, 167, 0.1),
+      inset 0 1px 0 rgba(255, 250, 235, 0.28);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+  }
+
+  .scene-glow {
+    position: absolute;
+    left: 50%;
+    top: 40%;
+    width: 460px;
+    height: 340px;
+    transform: translate(-50%, -50%);
+    background: radial-gradient(ellipse, rgba(142, 203, 167, 0.22) 0%, rgba(104, 171, 141, 0.1) 46%, transparent 74%);
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  /* Gentle fireflies floating inside scene */
+  .firefly {
+    position: absolute;
+    width: var(--sz, 4px);
+    height: var(--sz, 4px);
+    border-radius: 50%;
+    background: #fff4c9;
+    box-shadow: 0 0 10px 2px rgba(255, 236, 176, 0.9);
+    pointer-events: none;
+    z-index: 4;
+    opacity: 0;
+    animation: fireflyDrift var(--fdur, 7s) ease-in-out var(--fdelay, 0s) infinite;
+  }
+
+  @keyframes fireflyDrift {
+    0% { opacity: 0; transform: translate(0, 0) scale(0.7); }
+    28% { opacity: 0.9; }
+    55% { opacity: 0.5; transform: translate(12px, -16px) scale(1.1); }
+    80% { opacity: 0.92; }
+    100% { opacity: 0; transform: translate(-8px, -30px) scale(0.65); }
+  }
+
+  /* Tiny soft drifting petals falling from canopy */
+  .petal {
+    position: absolute;
+    width: var(--psz, 7px);
+    height: var(--psz, 7px);
+    border-radius: 70% 10% 70% 10%;
+    background: var(--pcol, rgba(255, 214, 228, 0.72));
+    box-shadow: 0 0 6px rgba(255, 235, 240, 0.5);
+    pointer-events: none;
+    z-index: 4;
+    opacity: 0;
+    animation: petalFall var(--pdur, 9s) linear var(--pdelay, 0s) infinite;
+  }
+
+  @keyframes petalFall {
+    0% { opacity: 0; transform: translate(0, 0) rotate(0deg); }
+    12% { opacity: 0.85; }
+    50% { transform: translate(22px, 110px) rotate(120deg); }
+    88% { opacity: 0.75; }
+    100% { opacity: 0; transform: translate(-16px, 230px) rotate(260deg); }
+  }
+
+  /* Soft Sage & Teal Velvet Hills */
+  .hills-svg {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 128px;
+    z-index: 2;
+    pointer-events: none;
+    display: block;
+  }
+
+  /* Centered Storybook Tree Stage */
+  .tree-stage {
+    position: absolute;
+    bottom: 18px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 400px;
+    height: 416px;
+    z-index: 3;
+  }
+
+  .tree-svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+    overflow: visible;
+    filter: drop-shadow(0 14px 26px rgba(10, 26, 44, 0.28));
+  }
+
+  .canopy-sway {
+    transform-origin: 200px 250px;
+    animation: canopyBreeze 7s ease-in-out infinite alternate;
+  }
+
+  @keyframes canopyBreeze {
+    0% { transform: rotate(-1deg) translateX(-1px); }
+    100% { transform: rotate(1deg) translateX(1.5px); }
+  }
+
+  .canopy-sway-alt {
+    transform-origin: 200px 250px;
+    animation: canopyBreezeAlt 8.6s ease-in-out infinite alternate;
+  }
+
+  @keyframes canopyBreezeAlt {
+    0% { transform: rotate(0.8deg) translateY(0px); }
+    100% { transform: rotate(-0.8deg) translateY(-2px); }
+  }
+
+  /* Interactive Cute Storybook Stars inside the fluffy canopy */
+  .stars-layer {
+    position: absolute;
+    inset: 0;
+    z-index: 5;
+    pointer-events: none;
+  }
+
+  .star-btn {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    width: 38px;
+    height: 38px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+    pointer-events: auto;
+    display: grid;
+    place-items: center;
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .star-btn .star-aura {
+    position: absolute;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: radial-gradient(circle, var(--star-color, #ffe89e) 0%, transparent 72%);
+    opacity: 0.46;
+    animation: auraPulse var(--pulse-dur, 3.2s) ease-in-out var(--pulse-delay, 0s) infinite alternate;
+  }
+
+  @keyframes auraPulse {
+    from { transform: scale(0.88); opacity: 0.34; }
+    to { transform: scale(1.22); opacity: 0.64; }
+  }
+
+  .star-btn svg {
+    width: 30px;
+    height: 30px;
+    position: relative;
+    z-index: 1;
+    overflow: visible;
+    filter: drop-shadow(0 0 7px var(--star-color, #ffe89e));
+    animation: starTwinkle var(--pulse-dur, 3.2s) ease-in-out var(--pulse-delay, 0s) infinite alternate;
+  }
+
+  @keyframes starTwinkle {
+    from { opacity: 0.88; transform: scale(0.94) rotate(-3deg); }
+    to { opacity: 1; transform: scale(1.07) rotate(3deg); }
+  }
+
+  .star-btn:hover,
+  .star-btn:focus-visible {
+    transform: translate(-50%, -50%) scale(1.28);
+    outline: none;
+    z-index: 8;
+  }
+
+  .star-btn:hover .star-aura {
+    opacity: 0.9;
+    transform: scale(1.4);
+  }
+
+  /* Softly illuminated state after star has been opened */
+  .star-btn.is-lit .star-aura {
+    opacity: 0.92;
+    transform: scale(1.42);
+    animation: auraLit 2.6s ease-in-out infinite alternate;
+  }
+
+  @keyframes auraLit {
+    from { transform: scale(1.26); opacity: 0.72; }
+    to { transform: scale(1.56); opacity: 0.96; }
+  }
+
+  .star-btn.is-lit svg {
+    filter: drop-shadow(0 0 10px var(--star-color, #ffe89e)) drop-shadow(0 0 20px rgba(255, 255, 255, 0.92));
+  }
+
+  /* Cute Sparkle Burst Particles */
+  .sparkle-burst {
+    position: fixed;
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 70;
+    transform: translate(-50%, -50%);
+    animation: burstFly var(--dur, 720ms) cubic-bezier(0.16, 0.84, 0.32, 1) forwards;
+  }
+
+  @keyframes burstFly {
+    0% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+    100% { opacity: 0; transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(0.1); }
+  }
+
+  /* Hint */
+  .hint {
+    text-align: center;
+    color: #eaf1fa;
+    font-size: 13.5px;
+    margin: 4px auto 22px;
+    opacity: 0.92;
+  }
+
+  /* Edit Mode visibility rules (STRICTLY hidden in View Mode) */
+  .edit-only {
+    display: none !important;
+  }
+
+  body.edit-mode .edit-only {
+    display: inline-flex !important;
+  }
+
+  body.edit-mode .edit-toolbar.edit-only {
+    display: flex !important;
+  }
+
+  .edit-toolbar {
+    max-width: 680px;
+    margin: 0 auto 22px;
+    padding: 11px 16px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 238, 194, 0.46);
+    background: rgba(29, 57, 96, 0.88);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    box-shadow: 0 12px 30px rgba(8, 20, 40, 0.34);
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .tool-btn {
+    border: 1px solid rgba(255, 240, 204, 0.44);
+    background: rgba(255, 246, 224, 0.14);
+    color: #fff8ea;
+    border-radius: 999px;
+    padding: 7px 15px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.18s ease, background 0.18s ease;
+  }
+
+  .tool-btn:hover {
+    background: rgba(255, 246, 224, 0.24);
+    transform: translateY(-1px);
+  }
+
+  .tool-btn.lock {
+    border-color: rgba(255, 190, 190, 0.55);
+    color: #ffe0e0;
+  }
+
+  /* 6 Portals Glassmorphic Grid */
+  .portals {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    margin: 18px auto 0;
+    max-width: 780px;
+  }
+
+  .portal {
+    border: 1px solid rgba(232, 213, 165, 0.28);
+    background: rgba(45, 85, 138, 0.34);
+    color: var(--cream);
+    border-radius: 22px;
+    padding: 20px 12px;
+    cursor: pointer;
+    transition: transform 0.24s ease, background 0.24s ease, border-color 0.24s ease, box-shadow 0.24s ease;
+    font-family: inherit;
+    text-align: center;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .portal:hover {
+    transform: translateY(-4px);
+    background: rgba(56, 102, 161, 0.52);
+    border-color: rgba(255, 236, 186, 0.58);
+    box-shadow: 0 14px 32px rgba(10, 26, 52, 0.3);
+  }
+
+  .portal span {
+    display: block;
+    font-size: 27px;
+    margin-bottom: 6px;
+  }
+
+  .portal b {
+    display: block;
+    font-size: 14.5px;
+    color: #fff7e6;
+  }
+
+  .portal small {
+    display: block;
+    color: var(--muted);
+    margin-top: 4px;
+    font-size: 12px;
+  }
+
+  /* Footer & Dedication */
+  footer {
+    text-align: center;
+    color: #d6e2f2;
+    font-family: 'Amiri', serif;
+    font-size: 19.5px;
+    margin: 46px auto 0;
+    max-width: 680px;
+    line-height: 1.9;
+  }
+
+  .dedication {
+    max-width: 740px;
+    margin: 18px auto 0;
+    padding: 24px 18px 10px;
+    text-align: center;
+    color: #f8e8c6;
+    font-family: 'Amiri', serif;
+    font-size: clamp(19px, 3vw, 22.5px);
+    line-height: 2.2;
+    white-space: pre-line;
+    text-shadow: 0 0 20px rgba(255, 235, 190, 0.24);
+  }
+
+  .dedication::before {
+    content: "✧";
+    display: block;
+    color: var(--gold);
+    font-size: 22px;
+    margin-bottom: 10px;
+  }
+
+  /* Discreet Padlock Icon at the very bottom */
+  .lock-wrap {
+    text-align: center;
+    margin-top: 28px;
+  }
+
+  .lock-btn {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 244, 219, 0.2);
+    background: rgba(29, 57, 96, 0.42);
+    color: rgba(255, 244, 219, 0.78);
+    font-size: 14px;
+    cursor: pointer;
+    opacity: 0.36;
+    transition: opacity 0.24s ease, transform 0.24s ease, border-color 0.24s ease;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .lock-btn:hover {
+    opacity: 0.95;
+    transform: scale(1.08);
+    border-color: rgba(255, 238, 194, 0.62);
+  }
+
+  /* Modals */
+  .modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(10, 22, 44, 0.72);
+    backdrop-filter: blur(5px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    z-index: 50;
+  }
+
+  .modal.show {
+    display: flex;
+    animation: fadeInModal 0.22s ease;
+  }
+
+  @keyframes fadeInModal {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  .paper {
+    max-width: 500px;
+    width: 100%;
+    background: linear-gradient(150deg, #fff9ee 0%, #f0e2c7 100%);
+    color: #2c3a52;
+    border-radius: 12px 30px 12px 30px;
+    padding: 30px 26px;
+    box-shadow: 0 28px 86px rgba(8, 18, 38, 0.54);
+    text-align: center;
+    border: 1px solid rgba(255, 255, 255, 0.8);
+  }
+
+  .paper-badge {
+    font-size: 28px;
+    margin-bottom: 6px;
+    line-height: 1;
+    filter: drop-shadow(0 0 8px rgba(212, 175, 92, 0.35));
+  }
+
+  .paper h2 {
+    font-family: 'Amiri', serif;
+    font-weight: 700;
+    font-size: 29px;
+    margin: 4px 0 12px;
+    color: #23334c;
+  }
+
+  .paper p {
+    font-family: 'Amiri', serif;
+    font-size: 21.5px;
+    line-height: 2.05;
+    margin: 0;
+    white-space: pre-line;
+    color: #35455e;
+  }
+
+  .paper-actions {
+    margin-top: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .btn-primary,
+  .btn-outline,
+  .btn-subtle,
+  .btn-danger {
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 600;
+    border-radius: 999px;
+    padding: 8px 20px;
+    cursor: pointer;
+    transition: transform 0.18s ease, background 0.18s ease;
+  }
+
+  .btn-primary {
+    border: 0;
+    background: #2b5082;
+    color: #fff8ec;
+  }
+
+  .btn-primary:hover { background: #36629e; transform: translateY(-1px); }
+
+  .btn-outline {
+    border: 1px solid #8d816b;
+    background: transparent;
+    color: #2c3a52;
+  }
+
+  .btn-outline:hover { background: rgba(44, 58, 82, 0.08); }
+
+  .btn-subtle {
+    border: 1px solid rgba(44, 58, 82, 0.28);
+    background: rgba(255, 255, 255, 0.65);
+    color: #2c3a52;
+  }
+
+  .btn-danger {
+    border: 1px solid #ba5858;
+    background: rgba(186, 88, 88, 0.12);
+    color: #8f2d2d;
+  }
+
+  .field {
+    text-align: right;
+    margin-bottom: 12px;
+  }
+
+  .field label {
+    display: block;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #3d4d66;
+    margin-bottom: 5px;
+  }
+
+  .field input[type="text"],
+  .field input[type="password"],
+  .field textarea {
+    width: 100%;
+    border: 1px solid #c9b694;
+    background: #fffdf7;
+    color: #26354d;
+    border-radius: 14px;
+    padding: 10px 13px;
+    font-family: 'Cairo', sans-serif;
+    font-size: 14px;
+    outline: none;
+  }
+
+  .field textarea {
+    min-height: 92px;
+    resize: vertical;
+  }
+
+  .color-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .color-swatch {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    border: 2px solid transparent;
+    cursor: pointer;
+    padding: 0;
+  }
+
+  .color-swatch.selected {
+    border-color: #2b5082;
+    transform: scale(1.14);
+  }
+
+  .file-upload-label {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 11px 14px;
+    border-radius: 14px;
+    border: 1.5px dashed #b9a47e;
+    background: #fffdf7;
+    color: #2c3a52;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .file-upload-label input[type="file"] {
+    display: none;
+  }
+
+  .form-error {
+    color: #a63232;
+    font-size: 12.5px;
+    min-height: 18px;
+    margin-top: 6px;
+  }
+
+  .edit-area {
+    display: none;
+    margin-top: 10px;
+  }
+
+  @media (max-width: 640px) {
+    .scene {
+      height: 416px;
+      border-radius: 28px;
+    }
+    .tree-stage {
+      transform: translateX(-50%) scale(0.84);
+      transform-origin: bottom center;
+    }
+    .portals {
+      grid-template-columns: repeat(2, 1fr);
+      gap: 11px;
+    }
+    .portal {
+      padding: 16px 10px;
+    }
+    .audio-fab {
+      top: 12px;
+      left: 12px;
+      width: 38px;
+      height: 38px;
+      font-size: 16px;
+    }
+  }
+</style>
+</head>
+<body>
+
+  <!-- Background Audio Element (Subtle loop only, no dedication card) -->
+  <audio id="bgAudio" src="https://files.catbox.moe/wy5vz7.mp3" loop preload="auto"></audio>
+
+  <!-- Minimal Translucent Floating Audio Toggle (top-left) -->
+  <button class="audio-fab" id="audioToggleBtn" type="button" aria-label="تشغيل أو كتم صوت الخلفية" title="صوت الخلفية">🔇</button>
+  <div class="audio-toast" id="audioToast" role="status" aria-live="polite"></div>
+
+  <!-- Live Canvas for Twinkling Stars & Delicate Silky Shooting Stars -->
+  <canvas id="skyCanvas" aria-hidden="true"></canvas>
+  <div class="sky-glow" aria-hidden="true"></div>
+
+  <div class="wrap">
+    <!-- Header -->
+    <header>
+      <div class="eyebrow">A LITTLE WORLD, MADE FOR YOU</div>
+      <div class="moon-wrap" aria-hidden="true">
+        <div class="moon-halo"></div>
+        <svg class="moon-svg" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="moonGrad" x1="18" y1="12" x2="62" y2="68" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#fffaf0"/>
+              <stop offset="55%" stop-color="#f7e4b6"/>
+              <stop offset="100%" stop-color="#e1c78c"/>
+            </linearGradient>
+          </defs>
+          <path d="M51 12C35.5 13.8 23.5 26.9 23.5 42.8C23.5 59.8 37.3 73.6 54.3 73.6C59.3 73.6 64 72.4 68.1 70.3C62.2 75.1 54.7 78 46.5 78C27.4 78 12 62.6 12 43.5C12 24.4 27.4 9 46.5 9C48.1 9 49.6 9.1 51 9.3V12Z" fill="url(#moonGrad)"/>
+        </svg>
+      </div>
+      <h1>إلى حبيبتي هتان</h1>
+      <p class="subtitle">صنعتُ لكِ مكانًا صغيرًا، يشبه الأشياء التي لا أستطيع قولها دائمًا…<br>تجوّلي كما تشائين، فكل زاوية هنا تحمل شيئًا من قلبي.</p>
+    </header>
+
+    <!-- Dreamy Moonlit Garden Scene -->
+    <section class="scene" aria-label="شجرة الرسائل">
+      <div class="scene-glow" aria-hidden="true"></div>
+
+      <!-- Ambient Fireflies -->
+      <span class="firefly" style="top:20%; left:14%; --sz:4px; --fdur:7.2s; --fdelay:0s;" aria-hidden="true"></span>
+      <span class="firefly" style="top:36%; right:12%; --sz:4.5px; --fdur:8.4s; --fdelay:1.6s;" aria-hidden="true"></span>
+      <span class="firefly" style="top:60%; left:11%; --sz:3.5px; --fdur:6.8s; --fdelay:3s;" aria-hidden="true"></span>
+      <span class="firefly" style="top:65%; right:16%; --sz:4px; --fdur:8.8s; --fdelay:1s;" aria-hidden="true"></span>
+      <span class="firefly" style="top:76%; left:28%; --sz:3.5px; --fdur:7.4s; --fdelay:2.4s;" aria-hidden="true"></span>
+
+      <!-- Drifting Soft Petals / Sparkles -->
+      <span class="petal" style="top:22%; left:34%; --psz:7px; --pcol:rgba(255,198,219,0.72); --pdur:10s; --pdelay:0s;" aria-hidden="true"></span>
+      <span class="petal" style="top:26%; left:62%; --psz:6px; --pcol:rgba(255,238,186,0.74); --pdur:11.5s; --pdelay:2.8s;" aria-hidden="true"></span>
+      <span class="petal" style="top:30%; left:46%; --psz:5.5px; --pcol:rgba(206,244,224,0.72); --pdur:9.4s; --pdelay:5.2s;" aria-hidden="true"></span>
+      <span class="petal" style="top:24%; left:54%; --psz:6.5px; --pcol:rgba(255,212,228,0.68); --pdur:12s; --pdelay:7.1s;" aria-hidden="true"></span>
+
+      <!-- Cute Whimsical Storybook SVG Tree -->
+      <div class="tree-stage">
+        <svg class="tree-svg" viewBox="0 0 400 416" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <defs>
+            <linearGradient id="cuteTrunk" x1="155" y1="190" x2="245" y2="390" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#8b6652"/>
+              <stop offset="45%" stop-color="#6e4e3f"/>
+              <stop offset="100%" stop-color="#4c342b"/>
+            </linearGradient>
+            <linearGradient id="trunkShine" x1="185" y1="220" x2="210" y2="365" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#b48a70" stop-opacity="0.52"/>
+              <stop offset="100%" stop-color="#6e4e3f" stop-opacity="0"/>
+            </linearGradient>
+            <radialGradient id="cloudDeep" cx="50%" cy="60%" r="58%">
+              <stop offset="0%" stop-color="#488677"/>
+              <stop offset="100%" stop-color="#356962"/>
+            </radialGradient>
+            <radialGradient id="cloudMid" cx="46%" cy="38%" r="60%">
+              <stop offset="0%" stop-color="#68ab8d"/>
+              <stop offset="100%" stop-color="#488677"/>
+            </radialGradient>
+            <radialGradient id="cloudLight" cx="44%" cy="28%" r="62%">
+              <stop offset="0%" stop-color="#8ecba7"/>
+              <stop offset="65%" stop-color="#68ab8d"/>
+              <stop offset="100%" stop-color="#488677"/>
+            </radialGradient>
+            <radialGradient id="moonRim" cx="50%" cy="18%" r="56%">
+              <stop offset="0%" stop-color="#dff6e5" stop-opacity="0.46"/>
+              <stop offset="100%" stop-color="#8ecba7" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+
+          <!-- Cute Gently Curved Trunk with Soft Rounded Roots & Branches -->
+          <path d="
+            M138 386
+            C154 374 166 362 172 338
+            C178 312 180 282 178 248
+            C160 232 138 218 118 206
+            C112 202 118 192 126 196
+            C146 206 164 218 180 228
+            C182 204 182 182 178 162
+            C177 154 190 152 192 160
+            C196 180 198 202 199 224
+            C208 206 218 190 230 176
+            C236 169 246 177 240 185
+            C226 202 214 218 208 236
+            C226 224 244 212 266 200
+            C274 196 280 206 272 212
+            C250 226 230 240 214 256
+            C212 288 214 316 222 340
+            C228 362 242 374 260 386
+            C240 390 222 387 210 378
+            C204 384 196 388 188 386
+            C176 388 162 390 138 386 Z"
+            fill="url(#cuteTrunk)"
+          />
+          <path d="M186 244 C184 282 184 316 178 348 C174 364 166 372 158 378 C172 370 180 360 184 344 C190 318 191 284 192 246 Z"
+                fill="url(#trunkShine)"/>
+
+          <!-- Back Fluffy Rounded Foliage Layer -->
+          <g class="canopy-sway-alt">
+            <circle cx="110" cy="182" r="56" fill="url(#cloudDeep)"/>
+            <circle cx="290" cy="182" r="56" fill="url(#cloudDeep)"/>
+            <circle cx="148" cy="120" r="64" fill="url(#cloudDeep)"/>
+            <circle cx="252" cy="120" r="64" fill="url(#cloudDeep)"/>
+            <circle cx="200" cy="100" r="68" fill="url(#cloudDeep)"/>
+            <circle cx="200" cy="182" r="70" fill="url(#cloudDeep)"/>
+          </g>
+
+          <!-- Mid & Upper Fluffy Mint-Sage Clouds -->
+          <g class="canopy-sway">
+            <circle cx="122" cy="166" r="54" fill="url(#cloudMid)"/>
+            <circle cx="278" cy="166" r="54" fill="url(#cloudMid)"/>
+            <circle cx="156" cy="112" r="58" fill="url(#cloudMid)"/>
+            <circle cx="244" cy="112" r="58" fill="url(#cloudMid)"/>
+            <circle cx="200" cy="142" r="64" fill="url(#cloudMid)"/>
+
+            <!-- Highlighted Top Fluffy Clusters -->
+            <circle cx="200" cy="96" r="54" fill="url(#cloudLight)"/>
+            <circle cx="144" cy="138" r="44" fill="url(#cloudLight)"/>
+            <circle cx="256" cy="138" r="44" fill="url(#cloudLight)"/>
+            <circle cx="200" cy="168" r="42" fill="url(#cloudLight)" opacity="0.72"/>
+
+            <!-- Gentle Moonlight Rim Highlights -->
+            <ellipse cx="200" cy="68" rx="48" ry="20" fill="url(#moonRim)"/>
+            <ellipse cx="142" cy="114" rx="30" ry="14" fill="url(#moonRim)"/>
+            <ellipse cx="258" cy="114" rx="30" ry="14" fill="url(#moonRim)"/>
+          </g>
+        </svg>
+
+        <!-- Interactive Cute Pastel & Gold Stars Layer -->
+        <div class="stars-layer" id="starsLayer"></div>
+      </div>
+
+      <!-- Layered Soft Sage & Teal Velvet Hills with Pastel Flowers -->
+      <svg class="hills-svg" viewBox="0 0 780 128" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <defs>
+          <linearGradient id="hillFar" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#3a7566"/>
+            <stop offset="100%" stop-color="#285652"/>
+          </linearGradient>
+          <linearGradient id="hillNear" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#4e8f77"/>
+            <stop offset="100%" stop-color="#285652"/>
+          </linearGradient>
+        </defs>
+        <path d="M0 80 Q195 28 390 66 T780 56 L780 128 L0 128 Z" fill="url(#hillFar)"/>
+        <path d="M0 92 Q210 42 420 76 T780 72 L780 128 L0 128 Z" fill="url(#hillNear)"/>
+        <!-- Tiny glowing pastel blossoms -->
+        <circle cx="152" cy="92" r="3" fill="#ffe89e" opacity="0.92"/>
+        <circle cx="192" cy="82" r="2.6" fill="#ffb7cf" opacity="0.9"/>
+        <circle cx="236" cy="96" r="2.8" fill="#b8e8ff" opacity="0.88"/>
+        <circle cx="278" cy="88" r="2.4" fill="#d7c2ff" opacity="0.86"/>
+        <circle cx="508" cy="90" r="2.6" fill="#ffb7cf" opacity="0.9"/>
+        <circle cx="552" cy="82" r="3" fill="#ffe89e" opacity="0.92"/>
+        <circle cx="598" cy="94" r="2.6" fill="#b8f2d0" opacity="0.88"/>
+        <circle cx="642" cy="86" r="2.4" fill="#ffd1a6" opacity="0.88"/>
+      </svg>
+    </section>
+
+    <p class="hint">المس النجوم المتلألئة على الشجرة لتفتح رسائلك ✨</p>
+
+    <!-- Compact Edit Mode Toolbar (Hidden in View Mode) -->
+    <div class="edit-toolbar edit-only" id="editToolbar" role="region" aria-label="شريط التعديل">
+      <button class="tool-btn" id="openAddStarBtn" type="button">إضافة نجمة ✨</button>
+      <button class="tool-btn" id="openAudioModalBtn" type="button">صوت الخلفية 🎵</button>
+      <button class="tool-btn lock" id="lockEditBtn" type="button">قفل التعديل 🔒</button>
+    </div>
+
+    <!-- 6 Portals Grid -->
+    <section class="portals" aria-label="بوابات الرسائل">
+      <button class="portal" type="button" data-portal-id="p1">
+        <span>🌷</span><b>حديقة الأمنيات</b><small>كل شي أتمناه لك ولنا</small>
+      </button>
+      <button class="portal" type="button" data-portal-id="p2">
+        <span>💌</span><b>بريد من قلبي</b><small>كلام ما يكفيه ورق</small>
+      </button>
+      <button class="portal" type="button" data-portal-id="p3">
+        <span>🌙</span><b>تحت هذا القمر</b><small>رسالة الليل لك</small>
+      </button>
+      <button class="portal" type="button" data-portal-id="p4">
+        <span>✨</span><b>مجرة التفاصيل</b><small>لأنك تشوفي كل شي فيني</small>
+      </button>
+      <button class="portal" type="button" data-portal-id="p5">
+        <span>🕯️</span><b>مكان آمن</b><small>مثل ما كنتِ لي دايم</small>
+      </button>
+      <button class="portal" type="button" data-portal-id="p6">
+        <span>🤍</span><b>إلى ما لا نهاية</b><small>العمر كله معك</small>
+      </button>
+    </section>
+
+    <!-- Footer Quote & Dedication -->
+    <footer>«ستة أشهر… وما كانت إلا أول صفحة في عُمرٍ أريده كلّه معكِ.»</footer>
+    <div class="dedication">وسوف أحبك وأنا هنا . . وأنتِ هناك
+سوف أراكِ بأشياء أعمق من عينى . وسوف أحسكِ بأشياء أصدق من حسي . . سوف ألقاكِ وإن كنتِ بعيدة . . وأسمعُكِ وليس بيننا كلام . . وأشم عطركِ وإن كنتِ خارج حدود الأرض . .</div>
+
+    <!-- Tiny Discreet Padlock Icon -->
+    <div class="lock-wrap">
+      <button class="lock-btn" id="unlockPromptBtn" type="button" aria-label="وضع التعديل" title="وضع التعديل">🔒</button>
+    </div>
+  </div>
+
+  <!-- Message Paper Modal -->
+  <div class="modal" id="messageModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="paper">
+      <div class="paper-badge" id="modalBadge">✦</div>
+      <h2 id="modalTitle"></h2>
+      <p id="modalMessage"></p>
+
+      <div class="edit-area" id="editArea">
+        <div class="field">
+          <label for="editTitleInput">عنوان الرسالة</label>
+          <input type="text" id="editTitleInput">
+        </div>
+        <div class="field">
+          <label for="editMessageInput">نص الرسالة</label>
+          <textarea id="editMessageInput"></textarea>
+        </div>
+      </div>
+
+      <div class="paper-actions" id="viewActions">
+        <button class="btn-outline" id="closeMessageBtn" type="button">أغلق الرسالة</button>
+        <button class="btn-subtle edit-only" id="editMessageBtn" type="button">تعديل</button>
+        <button class="btn-danger edit-only" id="deleteStarBtn" type="button">حذف</button>
+      </div>
+
+      <div class="paper-actions" id="editActions" style="display:none;">
+        <button class="btn-primary" id="saveEditBtn" type="button">حفظ التعديل</button>
+        <button class="btn-outline" id="cancelEditBtn" type="button">إلغاء</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Star Modal (Edit Mode only) -->
+  <div class="modal" id="addStarModal" role="dialog" aria-modal="true" aria-labelledby="addStarHeading">
+    <div class="paper" style="max-width:440px;">
+      <div class="paper-badge" style="color:#d6ba78;">✨</div>
+      <h2 id="addStarHeading">إضافة نجمة جديدة</h2>
+      <div class="field">
+        <label for="newStarTitle">عنوان الرسالة</label>
+        <input type="text" id="newStarTitle" placeholder="مثال: لحظة لا أنساها">
+      </div>
+      <div class="field">
+        <label for="newStarMessage">نص الرسالة</label>
+        <textarea id="newStarMessage" placeholder="اكتبي رسالتكِ هنا..."></textarea>
+      </div>
+      <div class="field">
+        <label>لون النجمة</label>
+        <div class="color-row" id="colorPalette">
+          <button type="button" class="color-swatch selected" data-color="#ffe89e" style="background:#ffe89e;" aria-label="ذهبي"></button>
+          <button type="button" class="color-swatch" data-color="#ffb7cf" style="background:#ffb7cf;" aria-label="وردي"></button>
+          <button type="button" class="color-swatch" data-color="#b8e8ff" style="background:#b8e8ff;" aria-label="سماوي"></button>
+          <button type="button" class="color-swatch" data-color="#d7c2ff" style="background:#d7c2ff;" aria-label="بنفسجي"></button>
+          <button type="button" class="color-swatch" data-color="#b8f2d0" style="background:#b8f2d0;" aria-label="نعناعي"></button>
+          <button type="button" class="color-swatch" data-color="#ffd1a6" style="background:#ffd1a6;" aria-label="خوخي"></button>
+          <input type="color" id="customStarColor" value="#ffe89e" aria-label="لون مخصص" style="width:30px;height:30px;border:0;background:transparent;cursor:pointer;">
+        </div>
+      </div>
+      <div class="form-error" id="addStarError"></div>
+      <div class="paper-actions">
+        <button class="btn-primary" id="saveNewStarBtn" type="button">إضافة النجمة</button>
+        <button class="btn-outline" id="cancelAddStarBtn" type="button">إلغاء</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Password Prompt Modal -->
+  <div class="modal" id="passwordModal" role="dialog" aria-modal="true" aria-labelledby="passwordHeading">
+    <div class="paper" style="max-width:370px;">
+      <div class="paper-badge">🔒</div>
+      <h2 id="passwordHeading">وضع التعديل</h2>
+      <p style="font-size:17px;margin-bottom:14px;">أدخلي كلمة المرور لفتح أدوات التعديل وإضافة النجوم وتحديد صوت الخلفية.</p>
+      <div class="field">
+        <label for="passwordInput">كلمة المرور</label>
+        <input type="password" id="passwordInput" placeholder="••••" style="text-align:center;font-size:16px;">
+      </div>
+      <div class="form-error" id="passwordError"></div>
+      <div class="paper-actions">
+        <button class="btn-primary" id="confirmPasswordBtn" type="button">دخول</button>
+        <button class="btn-outline" id="cancelPasswordBtn" type="button">إلغاء</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Background Audio Modal (Edit Mode only — no song dedication framing) -->
+  <div class="modal" id="audioModal" role="dialog" aria-modal="true" aria-labelledby="audioHeading">
+    <div class="paper" style="max-width:440px;">
+      <div class="paper-badge">🎵</div>
+      <h2 id="audioHeading">صوت الخلفية</h2>
+      <p style="font-size:15.5px;margin-bottom:14px;">ارفعي ملفاً صوتياً أو الصقي رابطاً مباشراً ليعمل كصوت خلفية هادئ عند الضغط على زر الصوت العائم.</p>
+      <div class="field">
+        <label>رفع ملف صوتي (MP3 / M4A / WAV)</label>
+        <label class="file-upload-label" for="audioFileInput">
+          <span>📁 اختيار ملف صوتي</span>
+          <input type="file" id="audioFileInput" accept="audio/*">
+        </label>
+        <div id="audioFileNote" style="font-size:12px;color:#5c5446;margin-top:6px;text-align:center;"></div>
+      </div>
+      <div style="margin:8px 0;font-size:12px;color:#6f6758;">— أو —</div>
+      <div class="field">
+        <label for="audioUrlInput">رابط مباشر لصوت الخلفية</label>
+        <input type="text" id="audioUrlInput" placeholder="https://example.com/ambient.mp3" dir="ltr" style="text-align:left;">
+      </div>
+      <div class="form-error" id="audioError"></div>
+      <div class="paper-actions">
+        <button class="btn-primary" id="saveAudioBtn" type="button">حفظ صوت الخلفية</button>
+        <button class="btn-danger" id="clearAudioBtn" type="button">إزالة الصوت</button>
+        <button class="btn-outline" id="cancelAudioBtn" type="button">إلغاء</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+(() => {
+  'use strict';
+
+  /* =========================================================
+     1. Lighter Dreamy Sky Canvas & Silky Shooting Stars
+     ========================================================= */
+  const canvas = document.getElementById('skyCanvas');
+  const ctx = canvas.getContext('2d');
+  let cw = 0, ch = 0, dpr = 1;
+  let dustStars = [];
+  let shootingStars = [];
+
+  function initSkyCanvas() {
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    cw = window.innerWidth;
+    ch = window.innerHeight;
+    canvas.width = Math.floor(cw * dpr);
+    canvas.height = Math.floor(ch * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    const count = Math.min(Math.floor((cw * ch) / 8500), 170);
+    dustStars = [];
+    for (let i = 0; i < count; i++) {
+      dustStars.push({
+        x: Math.random() * cw,
+        y: Math.random() * ch * 0.88,
+        r: 0.65 + Math.random() * 1.35,
+        baseAlpha: 0.3 + Math.random() * 0.58,
+        phase: Math.random() * Math.PI * 2,
+        speed: 0.0008 + Math.random() * 0.0014,
+        tint: Math.random() > 0.68 ? '#fff0c4' : '#f4f8ff'
+      });
+    }
+  }
+
+  function spawnShootingStar() {
+    const startX = cw * (0.28 + Math.random() * 0.68);
+    const startY = ch * (Math.random() * 0.34);
+    const angle = (Math.PI * 0.76) + (Math.random() - 0.5) * 0.14;
+    const speed = 5.0 + Math.random() * 3.0;
+    shootingStars.push({
+      x: startX,
+      y: startY,
+      vx: Math.cos(angle) * speed,
+      vy: Math.sin(angle) * speed,
+      len: 120 + Math.random() * 88,
+      life: 0,
+      maxLife: 60 + Math.random() * 32,
+      warm: Math.random() > 0.45
+    });
+  }
+
+  let nextMeteorAt = 1600;
+  let lastTime = 0;
+
+  function renderSky(now) {
+    if (!lastTime) lastTime = now;
+    const dt = now - lastTime;
+    lastTime = now;
+
+    ctx.clearRect(0, 0, cw, ch);
+
+    for (let i = 0; i < dustStars.length; i++) {
+      const s = dustStars[i];
+      const twinkle = 0.55 + 0.45 * Math.sin(now * s.speed + s.phase);
+      ctx.globalAlpha = s.baseAlpha * twinkle;
+      ctx.fillStyle = s.tint;
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    nextMeteorAt -= dt;
+    if (nextMeteorAt <= 0 && shootingStars.length < 2) {
+      spawnShootingStar();
+      nextMeteorAt = 3200 + Math.random() * 4200;
+    }
+
+    for (let i = shootingStars.length - 1; i >= 0; i--) {
+      const m = shootingStars[i];
+      m.x += m.vx;
+      m.y += m.vy;
+      m.life += 1;
+
+      const progress = m.life / m.maxLife;
+      const alpha = progress < 0.18 ? progress / 0.18 : Math.max(0, 1 - (progress - 0.18) / 0.82);
+
+      const mag = Math.hypot(m.vx, m.vy) || 1;
+      const tailX = m.x - (m.vx / mag) * m.len * (0.65 + progress * 0.35);
+      const tailY = m.y - (m.vy / mag) * m.len * (0.65 + progress * 0.35);
+
+      const grad = ctx.createLinearGradient(tailX, tailY, m.x, m.y);
+      if (m.warm) {
+        grad.addColorStop(0, 'rgba(255, 238, 194, 0)');
+        grad.addColorStop(0.6, 'rgba(255, 238, 194, ' + (alpha * 0.28).toFixed(3) + ')');
+        grad.addColorStop(1, 'rgba(255, 252, 240, ' + (alpha * 0.94).toFixed(3) + ')');
+      } else {
+        grad.addColorStop(0, 'rgba(226, 240, 255, 0)');
+        grad.addColorStop(0.6, 'rgba(226, 240, 255, ' + (alpha * 0.28).toFixed(3) + ')');
+        grad.addColorStop(1, 'rgba(255, 255, 255, ' + (alpha * 0.94).toFixed(3) + ')');
+      }
+
+      ctx.globalAlpha = 1;
+      ctx.strokeStyle = grad;
+      ctx.lineWidth = 1.45;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(tailX, tailY);
+      ctx.lineTo(m.x, m.y);
+      ctx.stroke();
+
+      ctx.fillStyle = 'rgba(255, 253, 245, ' + alpha.toFixed(3) + ')';
+      ctx.beginPath();
+      ctx.arc(m.x, m.y, 1.7, 0, Math.PI * 2);
+      ctx.fill();
+
+      const halo = ctx.createRadialGradient(m.x, m.y, 0, m.x, m.y, 7.5);
+      halo.addColorStop(0, 'rgba(255, 245, 214, ' + (alpha * 0.58).toFixed(3) + ')');
+      halo.addColorStop(1, 'rgba(255, 245, 214, 0)');
+      ctx.fillStyle = halo;
+      ctx.beginPath();
+      ctx.arc(m.x, m.y, 7.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      if (m.life >= m.maxLife) {
+        shootingStars.splice(i, 1);
+      }
+    }
+
+    ctx.globalAlpha = 1;
+    requestAnimationFrame(renderSky);
+  }
+
+  window.addEventListener('resize', initSkyCanvas);
+  initSkyCanvas();
+  requestAnimationFrame(renderSky);
+
+  /* =========================================================
+     2. Data, LocalStorage & State
+     ========================================================= */
+  const KEYS = {
+    stars: 'hattan_dream_stars_v12',
+    portals: 'hattan_dream_portals_v8',
+    lit: 'hattan_dream_lit_v8',
+    audio: 'hattan_dream_bg_audio_v6'
+  };
+
+  const PASSCODE = '1234';
+
+  const DEFAULT_STARS = [
+    {
+      id: 's1',
+      title: 'حبّبتيني بنفسي',
+      message: 'قبل ما أعرفك ما كنت أشوف نفسي بهالحلاوة… أنتِ اللي علمتيني أحبني من عيونك، وصرت أشوف كل تفصيل فيني يستاهل.',
+      color: '#ffe89e',
+      x: 50, y: 12, shape: 5
+    },
+    {
+      id: 's2',
+      title: 'بسببك أحب يومي',
+      message: 'يكفي إني أعرف إنك موجودة في يومي عشان يصير أخف وأحلى. وجودك يلوّن حتى الأيام العادية.',
+      color: '#ffb7cf',
+      x: 37, y: 16, shape: 4
+    },
+    {
+      id: 's3',
+      title: 'تجاوزت كثير معك',
+      message: 'أشياء كثيرة كنت أحسب إني ما راح أقدر أتخطاها، صارت أسهل بس لأنك كنتِ جنبي وتمسكي يدي بهدوء.',
+      color: '#b8e8ff',
+      x: 63, y: 16, shape: 4
+    },
+    {
+      id: 's4',
+      title: 'طمأنينة قلبي',
+      message: 'أحبك، وأحب الطريقة اللي صار فيها وجودك جزءًا من أيامي، صرت ألقى فيك شيئًا من الطمأنينة اللي كنت أبحث عنها طويلًا، وكأن قلبي أخيرًا وجد مكانًا لا يحتاج فيه أن يتظاهر بالقوة.',
+      color: '#d7c2ff',
+      x: 27, y: 23, shape: 5
+    },
+    {
+      id: 's5',
+      title: 'تفاصيلي عندك كبيرة',
+      message: 'أحب كيف إن الأشياء الصغيرة فيني، اللي الناس ما تنتبه لها، تصير عندك مهمة وكبيرة وتحفظيها بقلبك.',
+      color: '#b8f2d0',
+      x: 44, y: 22, shape: 4
+    },
+    {
+      id: 's6',
+      title: 'ما عمري انفتحت كذا',
+      message: 'ما قد شاركت أحد كل اللي فيني مثلك… معك ما أضطر أخبي شي، ولا أرتب كلامي قبل ما أحكي.',
+      color: '#ffd1a6',
+      x: 56, y: 22, shape: 5
+    },
+    {
+      id: 's7',
+      title: 'أول مرة أحب كذا',
+      message: 'ما عمري حبيت أحد بهالقوة وهالصدق. أنتِ غيّرتي عندي معنى الحب كله، وصرتِ المقياس الوحيد.',
+      color: '#fff1d0',
+      x: 73, y: 23, shape: 5
+    },
+    {
+      id: 's8',
+      title: 'تشبهيني وتناسبيني',
+      message: 'فيك شبه غريب من روحي، وبنفس الوقت تكمليني في الأماكن اللي ناقصة عندي. إحنا نناسب بعض بشكل يطمن.',
+      color: '#ffe89e',
+      x: 20, y: 31, shape: 4
+    },
+    {
+      id: 's9',
+      title: 'شكراً إنك تهتمي',
+      message: 'اهتمامك مو مجرد كلام، هو إحساس يوصلني في كل لحظة: بسؤالك، بنبرتك، وبحرصك على راحتي.',
+      color: '#ffb7cf',
+      x: 34, y: 29, shape: 5
+    },
+    {
+      id: 's10',
+      title: 'قلبي بيتك',
+      message: 'لو فيه مكان واحد في الدنيا أحس فيه بأمان كامل، فهو المكان اللي تكوني أنتِ فيه.',
+      color: '#b8e8ff',
+      x: 50, y: 27, shape: 4
+    },
+    {
+      id: 's11',
+      title: 'أعشقك عشق قوي',
+      message: 'ما هو حب عادي ولا إعجاب يمر… أنا أعشقك عشق عميق وقوي، كل يوم يكبر أكثر من اللي قبله.',
+      color: '#d7c2ff',
+      x: 66, y: 29, shape: 5
+    },
+    {
+      id: 's12',
+      title: 'حضورك يطمّن',
+      message: 'حتى لو ما قلنا شي، مجرد وجودك يهدّي كل الضجة اللي برا واللي جوا راسي.',
+      color: '#b8f2d0',
+      x: 80, y: 31, shape: 4
+    },
+    {
+      id: 's13',
+      title: 'أمتن لكل لحظة',
+      message: 'ممتنة للصدفة، وللوقت، وللأيام اللي جابتك لي. أنتِ أجمل شي صار لي.',
+      color: '#ffd1a6',
+      x: 26, y: 38, shape: 5
+    },
+    {
+      id: 's14',
+      title: 'تقرئيني بدون كلام',
+      message: 'أحب إنك تفهمي من نبرة صوتي أو طريقة رسايلي إذا فيني شي، حتى قبل ما أعترف لنفسي.',
+      color: '#fff1d0',
+      x: 40, y: 36, shape: 4
+    },
+    {
+      id: 's15',
+      title: 'ضحكتك دوائي',
+      message: 'ضحكتك عندها قدرة غريبة إنها تمسح أي تعب أو ضيقة تمر بي في ثواني.',
+      color: '#ffb7cf',
+      x: 60, y: 36, shape: 4
+    },
+    {
+      id: 's16',
+      title: 'معك أكون أنا',
+      message: 'معك ما أحتاج ألبس أي قناع ولا أتظاهر بالقوة. أقدر أكون على طبيعتي تماماً وأنا مطمئنة إني محبوبة.',
+      color: '#ffe89e',
+      x: 74, y: 38, shape: 5
+    },
+    {
+      id: 's17',
+      title: 'حبيبتي وصحبتي',
+      message: 'أنتِ مو بس حبيبتي… أنتِ صديقتي وأقرب الناس لروحي وأول شخص يخطر ببالي لما أفرح أو أتعب.',
+      color: '#b8e8ff',
+      x: 18, y: 44, shape: 5
+    },
+    {
+      id: 's18',
+      title: 'تفاصيلك تحفظها الروح',
+      message: 'أحفظ طريقتك في الكلام، حنيتك، نظرتك، وكل تفصيل صغير فيك… لأنك صرتِ جزء مني.',
+      color: '#d7c2ff',
+      x: 32, y: 45, shape: 4
+    },
+    {
+      id: 's19',
+      title: 'ما أملّ منك',
+      message: 'لو نقعد نحكي طول اليوم وطول الليل، لسه أحس إن فيه كلام كثير أبغى أقوله لك.',
+      color: '#b8f2d0',
+      x: 50, y: 43, shape: 5
+    },
+    {
+      id: 's20',
+      title: 'أحب إنك تختاريني',
+      message: 'أكثر شي يلمس قلبي إنك تختاريني كل يوم، وتخليني أحس إني أولويتك وشي مهم بحياتك.',
+      color: '#ffd1a6',
+      x: 68, y: 45, shape: 4
+    },
+    {
+      id: 's21',
+      title: 'نوري في الأيام الثقيلة',
+      message: 'في الأيام اللي أحس فيها الدنيا ثقيلة، تكفي كلمة وحدة منك ترجعني أتنفس وأبتسم.',
+      color: '#fff1d0',
+      x: 82, y: 44, shape: 5
+    },
+    {
+      id: 's22',
+      title: 'ستة أشهر وبداية عمر',
+      message: 'ستة أشهر كانت كافية تعلمني إن كل اللي أتمناه للمستقبل… هو إنه يكون معك وبجنبك.',
+      color: '#ffe89e',
+      x: 25, y: 52, shape: 4
+    },
+    {
+      id: 's23',
+      title: 'فخورة فيك',
+      message: 'فخورة فيك دايم، مو بس بأشياءك الكبيرة، حتى بمحاولاتك الصغيرة اللي محد يشوفها غيري. أحب إني قريبة منك وأنا أشوفك توصلين للي تبينه، وقلبي دايم معك في كل خطوة.',
+      color: '#ffb7cf',
+      x: 41, y: 52, shape: 5
+    },
+    {
+      id: 's24',
+      title: 'أنتِ دعائي الحلو',
+      message: 'صرت أدعي لك مع كل دعوة لنفسي، لأن راحتك وفرحتك صارت من راحتي وفرحتي، ولأنك صرتي أحلى استجابة من الله لدعوتي.',
+      color: '#b8e8ff',
+      x: 59, y: 52, shape: 5
+    },
+    {
+      id: 's25',
+      title: 'لو أعيد العمر',
+      message: 'لو ينعاد بي العمر ألف مرة، برجع أختارك أنتِ في كل مرة… بدون تردد ولا تفكير.',
+      color: '#d7c2ff',
+      x: 75, y: 52, shape: 4
+    },
+    {
+      id: 's26',
+      title: 'في تفاصيل عمري',
+      message: 'ما أبي من العالم أشياء كثيرة، يكفيني أن أعيش أيامًا كثيرة وأنت فيها، أن أحكي لك عن الأشياء الصغيرة قبل الكبيرة، وأن أجد يدك قريبة كلما أثقلتني الحياة. أبيك في تفاصيل عمري، مو في لحظاته الجميلة بس.',
+      color: '#ffe89e',
+      x: 50, y: 35, shape: 5
+    },
+    {
+      id: 's27',
+      title: 'مطر الأرض',
+      message: 'أنتِ لستِ عابرةً في قلبي، أنتِ من الأشياء التي غيّرت معنى البقاء فيه. أحبك كما تحب الأرض مطرها بعد طول انتظار، وكأن في حضورك شيئًا يعود إلى الحياة.',
+      color: '#b8e8ff',
+      x: 32, y: 37, shape: 4
+    },
+    {
+      id: 's28',
+      title: 'أكبر من أن تُقال',
+      message: 'أحبك حتى في الأوقات التي لا أعرف فيها كيف أعبّر عن حبي، وحتى حين تخونني الكلمات ويعجزني الشرح. أرجوكِ لا تقيسي حبي بقدرتي على قوله، فهناك أشياء في قلبي أكبر من أن تُقال.',
+      color: '#ffb7cf',
+      x: 68, y: 37, shape: 5
+    },
+    {
+      id: 's29',
+      title: 'نختار بعضنا',
+      message: 'يا حبيبتي، أتمنى أن يصلك مني دائمًا ما أعجز عن قوله، أن تشعري أنك محبوبة، ومرغوبة، ومختارة، وأنك لستِ مضطرة لأن تكوني في أجمل حالاتك حتى أحبك. أحبك في هدوئك وفوضاك، في أيامك الخفيفة والثقيلة، وفي كل نسخة منكِ. وإن كان لي أمنية أحتفظ بها، فهي أن نظل نختار بعضنا في كل الظروف.',
+      color: '#b8f2d0',
+      x: 50, y: 51, shape: 4
+    }
+  ];
+
+  const DEFAULT_PORTALS = {
+    p1: {
+      icon: '🌷',
+      title: 'حديقة الأمنيات',
+      message: 'أتمنى لك قلبًا مطمئنًا ما يعرف الخوف، وأيامًا تشبه لطفك، وأتمنى نعيش مع بعض كل الأحلام الصغيرة والكبيرة اللي نخبيها في قلوبنا.'
+    },
+    p2: {
+      icon: '💌',
+      title: 'بريد من قلبي',
+      message: 'إلى حبيبتي هتان: يمكن ما أقدر أجمع كل اللي أحسه في رسائل، بس أبغاكِ تعرفي إنك أغلى شي أملكه، وإني ممتنة لك على كل حب وحنية تعطيني إياها.'
+    },
+    p3: {
+      icon: '🌙',
+      title: 'تحت هذا القمر',
+      message: 'حتى في آخر الليل، وأنا أتأمل السماء، تبقي أنتِ الفكرة الهادئة اللي تطمّن قلبي. تصبحي على ألف خير يا قمر عمري.'
+    },
+    p4: {
+      icon: '✨',
+      title: 'مجرة التفاصيل',
+      message: 'أحبك لأنك ما تمرّي على تفاصيلي مرور الكرام… تحبيها، تكبّريها في عينك، وتخليني أحس إني غالية جداً ومفهومة.'
+    },
+    p5: {
+      icon: '🕯️',
+      title: 'مكان آمن',
+      message: 'مثل ما كنتِ دايم حضن أمان لي وساعدتيني أتجاوز كثير، أبغاكِ تعرفي إني دايم هنا لك. في أيامك الصعبة قبل الحلوة.'
+    },
+    p6: {
+      icon: '🤍',
+      title: 'إلى ما لا نهاية',
+      message: 'هذي مو نهاية الجولة يا حبيبتي… هذي بس بداية بسيطة لطريق طويل أبغى أمشيه كلّه وأنا ماسكة يدك.\nأحبك❣️.'
+    }
+  };
+
+  function readStore(key, fallback) {
+    try {
+      const raw = window.localStorage.getItem(key);
+      if (!raw) return fallback;
+      const parsed = JSON.parse(raw);
+      return parsed !== null && parsed !== undefined ? parsed : fallback;
+    } catch {
+      return fallback;
+    }
+  }
+
+  function writeStore(key, val) {
+    try {
+      window.localStorage.setItem(key, JSON.stringify(val));
+    } catch {
+      // Ignore quota / privacy mode errors
+    }
+  }
+
+  let stars = readStore(KEYS.stars, null);
+  if (!Array.isArray(stars) || stars.length === 0) {
+    stars = DEFAULT_STARS.map(s => ({ ...s }));
+  }
+
+  let portals = readStore(KEYS.portals, null);
+  if (!portals || typeof portals !== 'object') {
+    portals = JSON.parse(JSON.stringify(DEFAULT_PORTALS));
+  }
+
+  let litIds = readStore(KEYS.lit, []);
+  if (!Array.isArray(litIds)) litIds = [];
+
+  let savedAudioUrl = readStore(KEYS.audio, '');
+  if (typeof savedAudioUrl !== 'string') savedAudioUrl = '';
+
+  let isEditMode = false;
+  let activeContext = null;
+  let selectedNewColor = '#ffe89e';
+  let pendingAudioFile = null;
+  let objectAudioUrl = null;
+
+  /* =========================================================
+     3. DOM References
+     ========================================================= */
+  const starsLayer = document.getElementById('starsLayer');
+  const messageModal = document.getElementById('messageModal');
+  const modalBadge = document.getElementById('modalBadge');
+  const modalTitle = document.getElementById('modalTitle');
+  const modalMessage = document.getElementById('modalMessage');
+  const editArea = document.getElementById('editArea');
+  const editTitleInput = document.getElementById('editTitleInput');
+  const editMessageInput = document.getElementById('editMessageInput');
+  const viewActions = document.getElementById('viewActions');
+  const editActions = document.getElementById('editActions');
+  const deleteStarBtn = document.getElementById('deleteStarBtn');
+
+  const addStarModal = document.getElementById('addStarModal');
+  const newStarTitle = document.getElementById('newStarTitle');
+  const newStarMessage = document.getElementById('newStarMessage');
+  const customStarColor = document.getElementById('customStarColor');
+  const addStarError = document.getElementById('addStarError');
+
+  const passwordModal = document.getElementById('passwordModal');
+  const passwordInput = document.getElementById('passwordInput');
+  const passwordError = document.getElementById('passwordError');
+  const unlockPromptBtn = document.getElementById('unlockPromptBtn');
+
+  const bgAudio = document.getElementById('bgAudio');
+  const audioToggleBtn = document.getElementById('audioToggleBtn');
+  const audioModal = document.getElementById('audioModal');
+  const audioFileInput = document.getElementById('audioFileInput');
+  const audioFileNote = document.getElementById('audioFileNote');
+  const audioUrlInput = document.getElementById('audioUrlInput');
+  const audioError = document.getElementById('audioError');
+
+  /* =========================================================
+     4. Cute Rounded Chibi / Storybook SVG Stars
+     ========================================================= */
+  function createSparkleBurst(x, y, color) {
+    const count = 16;
+    for (let i = 0; i < count; i++) {
+      const p = document.createElement('span');
+      p.className = 'sparkle-burst';
+      const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.25;
+      const dist = 24 + Math.random() * 44;
+      const size = 3 + Math.random() * 4;
+      p.style.width = size + 'px';
+      p.style.height = size + 'px';
+      p.style.left = x + 'px';
+      p.style.top = y + 'px';
+      p.style.background = i % 3 === 0 ? '#ffffff' : (color || '#ffe89e');
+      p.style.boxShadow = '0 0 9px ' + (color || '#ffe89e');
+      p.style.setProperty('--dx', (Math.cos(angle) * dist).toFixed(1) + 'px');
+      p.style.setProperty('--dy', (Math.sin(angle) * dist).toFixed(1) + 'px');
+      p.style.setProperty('--dur', (580 + Math.random() * 240).toFixed(0) + 'ms');
+      document.body.appendChild(p);
+      setTimeout(() => p.remove(), 880);
+    }
+  }
+
+  function createCuteStarSVG(color, shape) {
+    if (shape === 5) {
+      // Cute rounded 5-point chibi star
+      return (
+        '<svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+        '<path d="M20 4.5 C21.8 4.5 23.6 10.2 25.1 13.6 C28.8 14 34.8 14.3 35.4 16 C36 17.7 31.3 21.4 28.6 24 C29.4 27.6 31.1 33.4 29.6 34.5 C28.1 35.6 23.1 32.3 20 30.6 C16.9 32.3 11.9 35.6 10.4 34.5 C8.9 33.4 10.6 27.6 11.4 24 C8.7 21.4 4 17.7 4.6 16 C5.2 14.3 11.2 14 14.9 13.6 C16.4 10.2 18.2 4.5 20 4.5 Z" fill="' + color + '" stroke="rgba(255,255,255,0.65)" stroke-width="0.9" stroke-linejoin="round"/>' +
+        '<circle cx="20" cy="20.5" r="3.4" fill="#ffffff" opacity="0.92"/>' +
+        '</svg>'
+      );
+    }
+    // Cute rounded 4-point storybook sparkle star
+    return (
+      '<svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+      '<path d="M20 3.8 C22.5 13.4 26.6 17.5 36.2 20 C26.6 22.5 22.5 26.6 20 36.2 C17.5 26.6 13.4 22.5 3.8 20 C13.4 17.5 17.5 13.4 20 3.8 Z" fill="' + color + '" stroke="rgba(255,255,255,0.72)" stroke-width="0.9" stroke-linejoin="round"/>' +
+      '<circle cx="20" cy="20" r="3.3" fill="#ffffff" opacity="0.95"/>' +
+      '</svg>'
+    );
+  }
+
+  function renderStars() {
+    starsLayer.innerHTML = '';
+    stars.forEach((star, idx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'star-btn' + (litIds.includes(star.id) ? ' is-lit' : '');
+      btn.style.left = star.x + '%';
+      btn.style.top = star.y + '%';
+      btn.style.setProperty('--star-color', star.color || '#ffe89e');
+      btn.style.setProperty('--pulse-dur', (2.8 + (idx % 4) * 0.45).toFixed(2) + 's');
+      btn.style.setProperty('--pulse-delay', ((idx * 0.38) % 2.4).toFixed(2) + 's');
+      btn.setAttribute('aria-label', star.title);
+      const shape = star.shape === 5 ? 5 : (star.shape === 4 ? 4 : (idx % 2 === 0 ? 4 : 5));
+      btn.innerHTML = '<span class="star-aura" aria-hidden="true"></span>' + createCuteStarSVG(star.color || '#ffe89e', shape);
+
+      btn.addEventListener('click', () => {
+        const rect = btn.getBoundingClientRect();
+        createSparkleBurst(rect.left + rect.width / 2, rect.top + rect.height / 2, star.color);
+        if (!litIds.includes(star.id)) {
+          litIds.push(star.id);
+          writeStore(KEYS.lit, litIds);
+          btn.classList.add('is-lit');
+        }
+        openStarModal(star);
+      });
+
+      starsLayer.appendChild(btn);
+    });
+  }
+
+  /* =========================================================
+     5. Message Modal & Editing
+     ========================================================= */
+  function exitInlineEdit() {
+    editArea.style.display = 'none';
+    modalTitle.style.display = 'block';
+    modalMessage.style.display = 'block';
+    viewActions.style.display = 'flex';
+    editActions.style.display = 'none';
+  }
+
+  function openStarModal(star) {
+    activeContext = { type: 'star', id: star.id };
+    modalBadge.textContent = '✦';
+    modalBadge.style.color = star.color || '#ffe89e';
+    modalTitle.textContent = star.title;
+    modalMessage.textContent = star.message;
+    deleteStarBtn.style.visibility = 'visible';
+    exitInlineEdit();
+    messageModal.classList.add('show');
+  }
+
+  function openPortalModal(portalId) {
+    const p = portals[portalId];
+    if (!p) return;
+    activeContext = { type: 'portal', id: portalId };
+    modalBadge.textContent = p.icon || '✨';
+    modalBadge.style.color = '';
+    modalTitle.textContent = p.title;
+    modalMessage.textContent = p.message;
+    deleteStarBtn.style.visibility = 'hidden';
+    exitInlineEdit();
+    messageModal.classList.add('show');
+  }
+
+  document.querySelectorAll('.portal[data-portal-id]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const rect = btn.getBoundingClientRect();
+      createSparkleBurst(rect.left + rect.width / 2, rect.top + rect.height / 2, '#ffe89e');
+      openPortalModal(btn.dataset.portalId);
+    });
+  });
+
+  document.getElementById('closeMessageBtn').addEventListener('click', () => messageModal.classList.remove('show'));
+  messageModal.addEventListener('click', (e) => {
+    if (e.target === messageModal) messageModal.classList.remove('show');
+  });
+
+  document.getElementById('editMessageBtn').addEventListener('click', () => {
+    if (!isEditMode || !activeContext) return;
+    if (activeContext.type === 'star') {
+      const star = stars.find(s => s.id === activeContext.id);
+      if (!star) return;
+      editTitleInput.value = star.title;
+      editMessageInput.value = star.message;
+    } else {
+      const p = portals[activeContext.id];
+      if (!p) return;
+      editTitleInput.value = p.title;
+      editMessageInput.value = p.message;
+    }
+    modalTitle.style.display = 'none';
+    modalMessage.style.display = 'none';
+    editArea.style.display = 'block';
+    viewActions.style.display = 'none';
+    editActions.style.display = 'flex';
+  });
+
+  document.getElementById('cancelEditBtn').addEventListener('click', exitInlineEdit);
+
+  document.getElementById('saveEditBtn').addEventListener('click', () => {
+    if (!activeContext) return;
+    const t = editTitleInput.value.trim();
+    const m = editMessageInput.value.trim();
+    if (!t || !m) return;
+
+    if (activeContext.type === 'star') {
+      const star = stars.find(s => s.id === activeContext.id);
+      if (star) {
+        star.title = t;
+        star.message = m;
+        writeStore(KEYS.stars, stars);
+        renderStars();
+      }
+    } else if (portals[activeContext.id]) {
+      portals[activeContext.id].title = t;
+      portals[activeContext.id].message = m;
+      writeStore(KEYS.portals, portals);
+      const bEl = document.querySelector('.portal[data-portal-id="' + activeContext.id + '"] b');
+      if (bEl) bEl.textContent = t;
+    }
+
+    modalTitle.textContent = t;
+    modalMessage.textContent = m;
+    exitInlineEdit();
+  });
+
+  deleteStarBtn.addEventListener('click', () => {
+    if (!isEditMode || !activeContext || activeContext.type !== 'star') return;
+    stars = stars.filter(s => s.id !== activeContext.id);
+    litIds = litIds.filter(id => id !== activeContext.id);
+    writeStore(KEYS.stars, stars);
+    writeStore(KEYS.lit, litIds);
+    renderStars();
+    messageModal.classList.remove('show');
+  });
+
+  /* =========================================================
+     6. Add New Star Modal
+     ========================================================= */
+  document.getElementById('openAddStarBtn').addEventListener('click', () => {
+    if (!isEditMode) return;
+    newStarTitle.value = '';
+    newStarMessage.value = '';
+    addStarError.textContent = '';
+    addStarModal.classList.add('show');
+  });
+
+  document.querySelectorAll('.color-swatch').forEach((swatch) => {
+    swatch.addEventListener('click', () => {
+      document.querySelectorAll('.color-swatch').forEach(s => s.classList.remove('selected'));
+      swatch.classList.add('selected');
+      selectedNewColor = swatch.dataset.color;
+      customStarColor.value = selectedNewColor;
+    });
+  });
+
+  customStarColor.addEventListener('input', () => {
+    document.querySelectorAll('.color-swatch').forEach(s => s.classList.remove('selected'));
+    selectedNewColor = customStarColor.value;
+  });
+
+  document.getElementById('cancelAddStarBtn').addEventListener('click', () => addStarModal.classList.remove('show'));
+  addStarModal.addEventListener('click', (e) => {
+    if (e.target === addStarModal) addStarModal.classList.remove('show');
+  });
+
+  document.getElementById('saveNewStarBtn').addEventListener('click', () => {
+    const title = newStarTitle.value.trim();
+    const msg = newStarMessage.value.trim();
+    if (!title || !msg) {
+      addStarError.textContent = 'اكتبي عنوان النجمة ونص الرسالة.';
+      return;
+    }
+    const newStar = {
+      id: 's_' + Date.now(),
+      title: title,
+      message: msg,
+      color: selectedNewColor,
+      x: Math.round(25 + Math.random() * 50),
+      y: Math.round(18 + Math.random() * 34),
+      shape: Math.random() > 0.5 ? 4 : 5
+    };
+    stars.push(newStar);
+    writeStore(KEYS.stars, stars);
+    renderStars();
+    addStarModal.classList.remove('show');
+  });
+
+  /* =========================================================
+     7. View Mode vs Locked Edit Mode (Password: 1234)
+     ========================================================= */
+  function setEditMode(enabled) {
+    isEditMode = enabled;
+    document.body.classList.toggle('edit-mode', enabled);
+    unlockPromptBtn.textContent = enabled ? '🔓' : '🔒';
+    if (!enabled) {
+      exitInlineEdit();
+      addStarModal.classList.remove('show');
+      audioModal.classList.remove('show');
+    }
+  }
+
+  unlockPromptBtn.addEventListener('click', () => {
+    if (isEditMode) {
+      setEditMode(false);
+      return;
+    }
+    passwordInput.value = '';
+    passwordError.textContent = '';
+    passwordModal.classList.add('show');
+    setTimeout(() => passwordInput.focus(), 60);
+  });
+
+  document.getElementById('lockEditBtn').addEventListener('click', () => setEditMode(false));
+
+  function tryUnlock() {
+    if (passwordInput.value.trim() === PASSCODE) {
+      passwordModal.classList.remove('show');
+      setEditMode(true);
+    } else {
+      passwordError.textContent = 'كلمة المرور غير صحيحة.';
+    }
+  }
+
+  document.getElementById('confirmPasswordBtn').addEventListener('click', tryUnlock);
+  passwordInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') tryUnlock();
+  });
+  document.getElementById('cancelPasswordBtn').addEventListener('click', () => passwordModal.classList.remove('show'));
+  passwordModal.addEventListener('click', (e) => {
+    if (e.target === passwordModal) passwordModal.classList.remove('show');
+  });
+
+  /* =========================================================
+     8. Subtle Background Audio Only (Direct MP3 + Custom File)
+     ========================================================= */
+  const DEFAULT_AUDIO_URL = 'https://files.catbox.moe/wy5vz7.mp3';
+  let toastTimer = null;
+  const audioToast = document.getElementById('audioToast');
+
+  function showAudioToast(msg) {
+    if (!audioToast) return;
+    audioToast.textContent = msg;
+    audioToast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+      audioToast.classList.remove('show');
+    }, 4500);
+  }
+
+  function updateAudioButton() {
+    const playing = Boolean(bgAudio.getAttribute('src')) && !bgAudio.paused;
+    audioToggleBtn.textContent = playing ? '🔊' : '🔇';
+    audioToggleBtn.classList.toggle('is-playing', playing);
+  }
+
+  function applyAudioSrc(src) {
+    const targetSrc = src || DEFAULT_AUDIO_URL;
+    bgAudio.src = targetSrc;
+    bgAudio.volume = 0.75;
+    bgAudio.loop = true;
+    bgAudio.load();
+    updateAudioButton();
+  }
+
+  audioToggleBtn.addEventListener('click', async () => {
+    try {
+      if (!bgAudio.getAttribute('src')) {
+        applyAudioSrc(savedAudioUrl || DEFAULT_AUDIO_URL);
+      }
+      if (bgAudio.paused) {
+        await bgAudio.play();
+      } else {
+        bgAudio.pause();
+      }
+    } catch {
+      showAudioToast('تعذّر تشغيل الصوت تلقائياً، جربي الضغط مرة أخرى.');
+    }
+    updateAudioButton();
+  });
+
+  bgAudio.addEventListener('play', updateAudioButton);
+  bgAudio.addEventListener('pause', updateAudioButton);
+  bgAudio.addEventListener('error', () => {
+    updateAudioButton();
+    showAudioToast('تعذّر تحميل ملف الصوت في هذه اللحظة.');
+  });
+
+  document.getElementById('openAudioModalBtn').addEventListener('click', () => {
+    pendingAudioFile = null;
+    audioFileInput.value = '';
+    audioFileNote.textContent = '';
+    audioError.textContent = '';
+    audioUrlInput.value = savedAudioUrl || DEFAULT_AUDIO_URL;
+    audioModal.classList.add('show');
+  });
+
+  audioFileInput.addEventListener('change', () => {
+    const f = audioFileInput.files && audioFileInput.files[0];
+    if (f) {
+      pendingAudioFile = f;
+      audioFileNote.textContent = 'تم اختيار: ' + f.name;
+    }
+  });
+
+  document.getElementById('cancelAudioBtn').addEventListener('click', () => audioModal.classList.remove('show'));
+  audioModal.addEventListener('click', (e) => {
+    if (e.target === audioModal) audioModal.classList.remove('show');
+  });
+
+  document.getElementById('clearAudioBtn').addEventListener('click', () => {
+    if (objectAudioUrl) {
+      URL.revokeObjectURL(objectAudioUrl);
+      objectAudioUrl = null;
+    }
+    savedAudioUrl = '';
+    writeStore(KEYS.audio, '');
+    applyAudioSrc(DEFAULT_AUDIO_URL);
+    audioModal.classList.remove('show');
+  });
+
+  document.getElementById('saveAudioBtn').addEventListener('click', async () => {
+    audioError.textContent = '';
+    const url = audioUrlInput.value.trim();
+
+    if (pendingAudioFile) {
+      if (objectAudioUrl) URL.revokeObjectURL(objectAudioUrl);
+      objectAudioUrl = URL.createObjectURL(pendingAudioFile);
+      applyAudioSrc(objectAudioUrl);
+    } else if (url) {
+      savedAudioUrl = url;
+      writeStore(KEYS.audio, url);
+      applyAudioSrc(url);
+    } else {
+      audioError.textContent = 'اختاري ملفاً صوتياً أو الصقي رابطاً مباشراً.';
+      return;
+    }
+
+    audioModal.classList.remove('show');
+    try {
+      await bgAudio.play();
+    } catch {
+      // Manual play fallback
+    }
+    updateAudioButton();
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      messageModal.classList.remove('show');
+      addStarModal.classList.remove('show');
+      passwordModal.classList.remove('show');
+      audioModal.classList.remove('show');
+    }
+  });
+
+  /* Sync edited portal titles on load */
+  Object.keys(portals).forEach((id) => {
+    const bEl = document.querySelector('.portal[data-portal-id="' + id + '"] b');
+    if (bEl && portals[id] && portals[id].title) {
+      bEl.textContent = portals[id].title;
+    }
+  });
+
+  /* Initialize */
+  applyAudioSrc(savedAudioUrl);
+  renderStars();
+})();
+</script>
+</body>
+</html>
